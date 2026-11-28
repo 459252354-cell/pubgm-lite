@@ -118,7 +118,7 @@ func _physics_process(delta: float) -> void:
 				_recycle_bullet(b)
 			else:
 				_spawn_bullet_hole(hit_pos, hit_norm)
-				var mat_type := collider.get_meta("surface_type") if (collider is Node and collider.has_meta("surface_type")) else "concrete"
+				var mat_type: String = str(collider.get_meta("surface_type")) if (collider is Node and collider.has_meta("surface_type")) else "concrete"
 				if mat_type == "wood" and b.pen_left > 0:
 					b.pen_left -= 1
 					b.base_damage *= 0.65 # 35% attenuation through wood

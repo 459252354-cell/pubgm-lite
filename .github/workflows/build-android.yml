@@ -15,14 +15,36 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Android Debug Keystore
+      - name: Setup Android SDK, Java & Export Templates
         run: |
-          mkdir -p ~/.android
-          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore ~/.android/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
+          mkdir -p ~/.local/share ~/.config/godot ~/.android
+          if [ -d /root/.local/share/godot ] && [ ! -e ~/.local/share/godot ]; then
+            ln -s /root/.local/share/godot ~/.local/share/godot
+          fi
+          if [ -d /root/.config/godot ]; then
+            cp -rn /root/.config/godot/* ~/.config/godot/ || true
+          fi
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore ~/.android/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
+          fi
+          JAVA_DIR="${JAVA_HOME:-$(dirname $(dirname $(readlink -f $(which javac))))}"
+          ANDROID_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
+          SETTINGS_FILE=~/.config/godot/editor_settings-4.3.tres
+          if [ ! -f "$SETTINGS_FILE" ]; then
+            printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n' > "$SETTINGS_FILE"
+          fi
+          {
+            echo "export/android/java_sdk_path = \"$JAVA_DIR\""
+            echo "export/android/android_sdk_path = \"$ANDROID_DIR\""
+            echo "export/android/debug_keystore = \"$HOME/.android/debug.keystore\""
+            echo "export/android/debug_keystore_user = \"androiddebugkey\""
+            echo "export/android/debug_keystore_pass = \"android\""
+          } >> "$SETTINGS_FILE"
 
-      - name: Export APK
+      - name: Import & Export APK
         run: |
           mkdir -p build/android
+          godot --headless --import || true
           godot --headless --verbose --export-release "Android" build/android/PUBGM-Lite.apk
 
       - name: Upload APK Artifact

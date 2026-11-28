@@ -158,9 +158,10 @@ static func synth_bgm_stereo(dur: float, combat_mode: bool) -> PackedFloat32Arra
 	for i in range(frames):
 		var t := float(i) / float(SAMPLE_RATE)
 		var chord_idx := int(t / 4.0) % chord_roots.size()
-		var root := chord_roots[chord_idx]
+		var root: float = float(chord_roots[chord_idx])
 		var step_t := fmod(t, step_dur)
-		var arp_mult := [1.0, 1.25, 1.5, 2.0][int(t / step_dur) % 4]
+		var arp_mults := [1.0, 1.25, 1.5, 2.0]
+		var arp_mult: float = float(arp_mults[int(t / step_dur) % 4])
 		var pad := (sin(TAU * root * t) + 0.5 * sin(TAU * root * 1.5 * t)) * 0.35
 		var arp := sin(TAU * root * arp_mult * t) * exp(-step_t * (9.0 if combat_mode else 3.5)) * 0.4
 		# Seamless fade at 0.05s boundaries
