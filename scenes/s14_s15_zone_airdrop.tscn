@@ -1,0 +1,43 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenes/s14_s15_zone_airdrop.gd" id="1_s14"]
+
+[node name="S14_S15_Zone_Airdrop" type="Node3D"]
+script = ExtResource("1_s14")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 40, 40)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 32, 42)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="InfoLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 1150.0
+offset_bottom = 44.0
+text = "S14/S15 Loading..."
+
+[node name="Toolbar" type="HBoxContainer" parent="HUD"]
+offset_left = 16.0
+offset_top = 52.0
+offset_right = 680.0
+offset_bottom = 92.0
+
+[node name="ShrinkBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "立即缩圈(S14)"
+
+[node name="FlareBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "发射信号枪空投(S15)"
+
+[node name="ShotBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "S14/S15 截图自检"
+
+[connection signal="pressed" from="HUD/Toolbar/ShrinkBtn" to="." method="_on_shrink_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/FlareBtn" to="." method="_on_flare_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/ShotBtn" to="." method="_on_screenshot_pressed"]

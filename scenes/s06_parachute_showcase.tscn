@@ -1,0 +1,45 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenes/s06_parachute_showcase.gd" id="1_s06"]
+
+[node name="S06_Parachute_Showcase" type="Node3D"]
+script = ExtResource("1_s06")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 900, 0)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="InfoLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 1100.0
+offset_bottom = 44.0
+text = "S06 Loading..."
+
+[node name="Toolbar" type="HBoxContainer" parent="HUD"]
+offset_left = 16.0
+offset_top = 52.0
+offset_right = 760.0
+offset_bottom = 92.0
+
+[node name="FreefallBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "自由落体"
+
+[node name="DiveBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "俯冲(-80°/FOV90)"
+
+[node name="OpenBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "开伞(8绳+T20)"
+
+[node name="ShotBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "S06 截图自检"
+
+[connection signal="pressed" from="HUD/Toolbar/FreefallBtn" to="." method="_on_freefall_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/DiveBtn" to="." method="_on_dive_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/OpenBtn" to="." method="_on_open_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/ShotBtn" to="." method="_on_screenshot_pressed"]

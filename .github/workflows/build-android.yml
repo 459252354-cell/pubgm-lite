@@ -1,0 +1,33 @@
+name: Build Godot 4 Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  export-android:
+    name: Export Android APK (Godot 4.3)
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Android Debug Keystore
+        run: |
+          mkdir -p ~/.android
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore ~/.android/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
+
+      - name: Export APK
+        run: |
+          mkdir -p build/android
+          godot --headless --verbose --export-release "Android" build/android/PUBGM-Lite.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PUBGM-Lite-Godot4-APK
+          path: build/android/PUBGM-Lite.apk
+          retention-days: 14

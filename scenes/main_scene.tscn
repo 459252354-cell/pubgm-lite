@@ -1,0 +1,141 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenes/main_scene.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/core/quality_auto_scaler.gd" id="2_scaler"]
+
+[node name="MainScene" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="QualityAutoScaler" type="Node" parent="."]
+script = ExtResource("2_scaler")
+
+[node name="S01_MeshBuilder_Showcase" type="Node3D" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 6, 6)
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 3, 9)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="StatusLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 760.0
+offset_bottom = 84.0
+text = "Initializing Benchmark..."
+
+[node name="RedetectButton" type="Button" parent="HUD"]
+offset_left = 16.0
+offset_top = 92.0
+offset_right = 156.0
+offset_bottom = 128.0
+text = "重新检测画质"
+
+[node name="ScreenshotButton" type="Button" parent="HUD"]
+offset_left = 172.0
+offset_top = 92.0
+offset_right = 332.0
+offset_bottom = 128.0
+text = "S01 截图自检"
+
+[node name="GotoS05Button" type="Button" parent="HUD"]
+offset_left = 348.0
+offset_top = 92.0
+offset_right = 518.0
+offset_bottom = 128.0
+text = "S05 角色分屏"
+
+[node name="GotoS08Button" type="Button" parent="HUD"]
+offset_left = 534.0
+offset_top = 92.0
+offset_right = 704.0
+offset_bottom = 128.0
+text = "S08 贴图贴花"
+
+[node name="GotoS02Button" type="Button" parent="HUD"]
+offset_left = 720.0
+offset_top = 92.0
+offset_right = 910.0
+offset_bottom = 128.0
+text = "S02/S04 M416"
+
+[node name="GotoS09Button" type="Button" parent="HUD"]
+offset_left = 926.0
+offset_top = 92.0
+offset_right = 1110.0
+offset_bottom = 128.0
+text = "S09 实战HUD"
+
+[node name="GotoS03Button" type="Button" parent="HUD"]
+offset_left = 16.0
+offset_top = 136.0
+offset_right = 200.0
+offset_bottom = 172.0
+text = "S03 全枪合影"
+
+[node name="GotoS07Button" type="Button" parent="HUD"]
+offset_left = 216.0
+offset_top = 136.0
+offset_right = 410.0
+offset_bottom = 172.0
+text = "S07 物资摆拍"
+
+[node name="GotoS06Button" type="Button" parent="HUD"]
+offset_left = 426.0
+offset_top = 136.0
+offset_right = 610.0
+offset_bottom = 172.0
+text = "S06 跳伞三态"
+
+[node name="GotoS12Button" type="Button" parent="HUD"]
+offset_left = 626.0
+offset_top = 136.0
+offset_right = 820.0
+offset_bottom = 172.0
+text = "S12 建筑点位"
+
+[node name="GotoS11Button" type="Button" parent="HUD"]
+offset_left = 836.0
+offset_top = 136.0
+offset_right = 1030.0
+offset_bottom = 172.0
+text = "S11 载具投掷"
+
+[node name="GotoS14Button" type="Button" parent="HUD"]
+offset_left = 16.0
+offset_top = 180.0
+offset_right = 210.0
+offset_bottom = 216.0
+text = "S14/15 毒圈空投"
+
+[node name="GotoS16Button" type="Button" parent="HUD"]
+offset_left = 226.0
+offset_top = 180.0
+offset_right = 410.0
+offset_bottom = 216.0
+text = "S16 AI战斗"
+
+[node name="GotoS13Button" type="Button" parent="HUD"]
+offset_left = 426.0
+offset_top = 180.0
+offset_right = 620.0
+offset_bottom = 216.0
+text = "S13 60帧验收"
+
+[connection signal="pressed" from="HUD/RedetectButton" to="." method="_on_redetect_pressed"]
+[connection signal="pressed" from="HUD/ScreenshotButton" to="." method="_on_screenshot_pressed"]
+[connection signal="pressed" from="HUD/GotoS05Button" to="." method="_on_goto_s05_pressed"]
+[connection signal="pressed" from="HUD/GotoS08Button" to="." method="_on_goto_s08_pressed"]
+[connection signal="pressed" from="HUD/GotoS02Button" to="." method="_on_goto_s02_pressed"]
+[connection signal="pressed" from="HUD/GotoS09Button" to="." method="_on_goto_s09_pressed"]
+[connection signal="pressed" from="HUD/GotoS03Button" to="." method="_on_goto_s03_pressed"]
+[connection signal="pressed" from="HUD/GotoS07Button" to="." method="_on_goto_s07_pressed"]
+[connection signal="pressed" from="HUD/GotoS06Button" to="." method="_on_goto_s06_pressed"]
+[connection signal="pressed" from="HUD/GotoS12Button" to="." method="_on_goto_s12_pressed"]
+[connection signal="pressed" from="HUD/GotoS11Button" to="." method="_on_goto_s11_pressed"]
+[connection signal="pressed" from="HUD/GotoS14Button" to="." method="_on_goto_s14_pressed"]
+[connection signal="pressed" from="HUD/GotoS16Button" to="." method="_on_goto_s16_pressed"]
+[connection signal="pressed" from="HUD/GotoS13Button" to="." method="_on_goto_s13_pressed"]

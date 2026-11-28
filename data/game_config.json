@@ -1,0 +1,19 @@
+{
+  "target_frame_rate": 60,
+  "physics_ticks_per_second": 50,
+  "network_send_hz": 30.0,
+  "stand_height": 1.8,
+  "crouch_height": 1.2,
+  "prone_height": 0.55,
+  "door_height": 2.1,
+  "door_width": 0.9,
+  "step_height": 0.18,
+  "gravity": 9.8,
+  "air_drag": 0.2,
+  "terminal_velocity": 65.0,
+  "forced_parachute_open_height": 150.0,
+  "parachute_descent_speed": 12.0,
+  "zone_dps_per_stage": 0.5,
+  "hear_gunshot": 100.0,
+  "hear_suppressed_gunshot": 50.0
+}

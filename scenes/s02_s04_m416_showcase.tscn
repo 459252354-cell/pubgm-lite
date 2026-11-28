@@ -1,0 +1,53 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenes/s02_s04_m416_showcase.gd" id="1_m416"]
+
+[node name="S02_S04_M416_Showcase" type="Node3D"]
+script = ExtResource("1_m416")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 4, 4)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0.6, 2.2)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="InfoLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 1100.0
+offset_bottom = 44.0
+text = "Loading M416..."
+
+[node name="Toolbar" type="HBoxContainer" parent="HUD"]
+offset_left = 16.0
+offset_top = 52.0
+offset_right = 1020.0
+offset_bottom = 92.0
+
+[node name="ToggleBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "切换 S02爆炸图 / S04配件对比"
+
+[node name="EmptyReloadBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "空仓换弹"
+
+[node name="TacReloadBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "战术换弹"
+
+[node name="SwitchBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "切枪动画"
+
+[node name="ShotBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "S02/S04 截图自检"
+
+[connection signal="pressed" from="HUD/Toolbar/ToggleBtn" to="." method="_on_toggle_mode_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/EmptyReloadBtn" to="." method="_on_empty_reload_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/TacReloadBtn" to="." method="_on_tac_reload_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/SwitchBtn" to="." method="_on_switch_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/ShotBtn" to="." method="_on_screenshot_pressed"]

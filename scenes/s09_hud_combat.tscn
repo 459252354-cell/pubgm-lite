@@ -1,0 +1,166 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenes/s09_hud_combat.gd" id="1_s09"]
+[ext_resource type="Script" path="res://scripts/ui/touch_input_controller.gd" id="2_touch"]
+[ext_resource type="Script" path="res://scripts/ui/tactical_hud.gd" id="3_hud"]
+[ext_resource type="Texture2D" path="res://Generated/Textures/T18_Reticle_4x.png" id="4_reticle"]
+
+[node name="S09_HUD_Combat" type="Node3D"]
+script = ExtResource("1_s09")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 8, 8)
+
+[node name="TouchInputController" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_touch")
+
+[node name="TacticalHUD" type="CanvasLayer" parent="."]
+script = ExtResource("3_hud")
+
+[node name="DamageVignette" type="ColorRect" parent="TacticalHUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.85, 0.08, 0.08, 0)
+
+[node name="ScopeOverlay" type="TextureRect" parent="TacticalHUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -256.0
+offset_top = -256.0
+offset_right = 256.0
+offset_bottom = 256.0
+mouse_filter = 2
+texture = ExtResource("4_reticle")
+
+[node name="HitDirectionIndicator" type="ColorRect" parent="TacticalHUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -24.0
+offset_top = -140.0
+offset_right = 24.0
+offset_bottom = -96.0
+pivot_offset = Vector2(24, 140)
+mouse_filter = 2
+color = Color(1, 0.45, 0.1, 0.85)
+
+[node name="RadarPanel" type="Panel" parent="TacticalHUD"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 196.0
+offset_bottom = 196.0
+
+[node name="RadarDraw" type="Control" parent="TacticalHUD/RadarPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="CompassPanel" type="Panel" parent="TacticalHUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 16.0
+offset_right = 160.0
+offset_bottom = 52.0
+
+[node name="CompassStrip" type="Label" parent="TacticalHUD/CompassPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "N | NE | E"
+
+[node name="CrosshairControl" type="Control" parent="TacticalHUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -64.0
+offset_top = -64.0
+offset_right = 64.0
+offset_bottom = 64.0
+mouse_filter = 2
+
+[node name="BottomBars" type="VBoxContainer" parent="TacticalHUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -110.0
+offset_right = 160.0
+offset_bottom = -16.0
+
+[node name="AmmoLabel" type="Label" parent="TacticalHUD/BottomBars"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "30 / 30"
+
+[node name="HPBar" type="ProgressBar" parent="TacticalHUD/BottomBars"]
+layout_mode = 2
+value = 100.0
+
+[node name="EnergyBar" type="ProgressBar" parent="TacticalHUD/BottomBars"]
+layout_mode = 2
+value = 65.0
+
+[node name="SignalBar" type="ProgressBar" parent="TacticalHUD/BottomBars"]
+layout_mode = 2
+value = 100.0
+
+[node name="ActionButtons" type="HBoxContainer" parent="TacticalHUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = -96.0
+offset_right = -16.0
+offset_bottom = -16.0
+
+[node name="FireBtn" type="Button" parent="TacticalHUD/ActionButtons"]
+layout_mode = 2
+text = "开火"
+
+[node name="AdsBtn" type="Button" parent="TacticalHUD/ActionButtons"]
+layout_mode = 2
+text = "开镜"
+
+[node name="ReloadBtn" type="Button" parent="TacticalHUD/ActionButtons"]
+layout_mode = 2
+text = "换弹"
+
+[node name="HitTestBtn" type="Button" parent="TacticalHUD/ActionButtons"]
+layout_mode = 2
+text = "受击/低血(S10)"
+
+[node name="ShotBtn" type="Button" parent="TacticalHUD/ActionButtons"]
+layout_mode = 2
+text = "S09 截图自检"
+
+[connection signal="pressed" from="TacticalHUD/ActionButtons/FireBtn" to="." method="_on_fire_pressed"]
+[connection signal="pressed" from="TacticalHUD/ActionButtons/AdsBtn" to="." method="_on_ads_pressed"]
+[connection signal="pressed" from="TacticalHUD/ActionButtons/ReloadBtn" to="." method="_on_reload_pressed"]
+[connection signal="pressed" from="TacticalHUD/ActionButtons/HitTestBtn" to="." method="_on_test_hit_pressed"]
+[connection signal="pressed" from="TacticalHUD/ActionButtons/ShotBtn" to="." method="_on_screenshot_pressed"]

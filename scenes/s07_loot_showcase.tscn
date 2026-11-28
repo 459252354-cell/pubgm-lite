@@ -1,0 +1,48 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenes/s07_loot_showcase.gd" id="1_s07"]
+
+[node name="S07_Loot_Showcase" type="Node3D"]
+script = ExtResource("1_s07")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 6, 6)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.906308, 0.422618, 0, -0.422618, 0.906308, 0, 2.2, 4.8)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="InfoLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 1150.0
+offset_bottom = 44.0
+text = "S07 Loading..."
+
+[node name="Toolbar" type="HBoxContainer" parent="HUD"]
+offset_left = 16.0
+offset_top = 52.0
+offset_right = 760.0
+offset_bottom = 92.0
+
+[node name="PickupBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "2米优先拾取"
+
+[node name="MedKitBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "使用全能医疗箱(8s)"
+
+[node name="InterruptBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "受击打断"
+
+[node name="ShotBtn" type="Button" parent="HUD/Toolbar"]
+layout_mode = 2
+text = "S07 截图自检"
+
+[connection signal="pressed" from="HUD/Toolbar/PickupBtn" to="." method="_on_pickup_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/MedKitBtn" to="." method="_on_medkit_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/InterruptBtn" to="." method="_on_interrupt_pressed"]
+[connection signal="pressed" from="HUD/Toolbar/ShotBtn" to="." method="_on_screenshot_pressed"]
