@@ -60,22 +60,12 @@ func _populate_city_and_nature(chunk_node: Node3D, origin: Vector2) -> void:
 		if absf(c.x - origin.x) > HALF + float(cfg["radius"]) or absf(c.y - origin.y) > HALF + float(cfg["radius"]):
 			continue
 
-		# Place town asphalt main street
-		var road_p := Vector3(c.x, TerrainDB.height_at(Vector3(c.x, 0, c.y)) + 0.08, c.y)
-		if absf(c.x - origin.x) <= HALF and absf(c.y - origin.y) <= HALF:
-			var road := MeshInstance3D.new()
-			road.mesh = MeshBuilder.new().add_plane(10.0, float(cfg["radius"]) * 1.4, 1).to_mesh("SM_TownRoad", false)
-			var rmat := StandardMaterial3D.new(); rmat.albedo_color = Color("#4A4A48"); rmat.roughness = 0.85
-			road.material_override = rmat
-			road.position = road_p
-			chunk_node.add_child(road)
-
-		# Place buildings along street blocks
-		var count := mini(22, int(float(cfg["radius"]) * float(cfg["dens"]) * 0.07))
+		# Place buildings along both sides of the town street
+		var count := mini(20, int(float(cfg["radius"]) * float(cfg["dens"]) * 0.06))
 		for i in range(count):
 			var side := -1.0 if (i % 2 == 0) else 1.0
 			var row_z := (float(i / 2) - float(count / 4)) * 22.0
-			var x: float = c.x + side * 18.0
+			var x: float = c.x + side * 19.0
 			var z: float = c.y + row_z
 			if absf(x - origin.x) > HALF or absf(z - origin.y) > HALF: continue
 			var p := Vector3(x, TerrainDB.height_at(Vector3(x, 0, z)), z)
@@ -84,24 +74,38 @@ func _populate_city_and_nature(chunk_node: Node3D, origin: Vector2) -> void:
 			b.position = p
 			b.rotation.y = PI * 0.5 if side < 0 else -PI * 0.5
 			chunk_node.add_child(b)
-			# Spawn 2 ground loot items in front of each building
-			ErangelLootSpawner.spawn_random(chunk_node, p + Vector3(-side * 7.5, 0.0, 0.0), int(cfg["loot"]))
-			ErangelLootSpawner.spawn_random(chunk_node, p + Vector3(-side * 7.5, 0.0, 3.0), int(cfg["loot"]))
+			ErangelLootSpawner.spawn_random(chunk_node, p + Vector3(-side * 8.0, 0.0, 0.0), int(cfg["loot"]))
+			ErangelLootSpawner.spawn_random(chunk_node, p + Vector3(-side * 8.0, 0.0, 3.0), int(cfg["loot"]))
 
-	# Realistic Pripyat Nature (MEGAKIT Pine, CommonTree, Bush, Rock)
+		# Place uploaded Red/Green Containers & Tank near town square
+		if absf(c.x - origin.x) <= HALF and absf(c.y - origin.y) <= HALF:
+			var cr := ModelCatalog.instantiate_fbx(ModelCatalog.PROP_FBX["container_red"], 6.0)
+			if cr != null:
+				cr.position = Vector3(c.x - 6.0, TerrainDB.height_at(Vector3(c.x - 6.0, 0, c.y + 8.0)) + 1.3, c.y + 8.0)
+				chunk_node.add_child(cr)
+			var cg := ModelCatalog.instantiate_fbx(ModelCatalog.PROP_FBX["container_green"], 6.0)
+			if cg != null:
+				cg.position = Vector3(c.x + 6.0, TerrainDB.height_at(Vector3(c.x + 6.0, 0, c.y + 8.0)) + 1.3, c.y + 8.0)
+				chunk_node.add_child(cg)
+			var tank := ModelCatalog.instantiate_fbx(ModelCatalog.TANK_FBX[0], 6.5)
+			if tank != null:
+				tank.position = Vector3(c.x + 5.0, TerrainDB.height_at(Vector3(c.x + 5.0, 0, c.y - 14.0)) + 1.4, c.y - 14.0)
+				chunk_node.add_child(tank)
+
+	# Nature pack (Pine, CommonTree, Bush, Rock) grounded tightly
 	var nat_paths := [
-		["res://Models/Nature/Pine_1.fbx", 9.0],
-		["res://Models/Nature/CommonTree_1.fbx", 8.0],
-		["res://Models/Nature/Bush_Common.fbx", 2.0],
-		["res://Models/Nature/Rock_Medium_1.fbx", 2.8],
+		["res://Models/Nature/Pine_1.fbx", 8.5, 4.0],
+		["res://Models/Nature/CommonTree_1.fbx", 7.5, 3.5],
+		["res://Models/Nature/Bush_Common.fbx", 1.8, 0.8],
+		["res://Models/Nature/Rock_Medium_1.fbx", 2.6, 0.9],
 	]
-	for t_idx in range(32):
+	for t_idx in range(30):
 		var tx := origin.x + sin(float(t_idx) * 12.9898) * (HALF * 0.88)
 		var tz := origin.y + cos(float(t_idx) * 78.233) * (HALF * 0.88)
 		var tp := Vector3(tx, 0, tz)
 		if not TerrainDB.is_land(tp): continue
-		tp.y = TerrainDB.height_at(tp)
 		var pick: Array = nat_paths[t_idx % nat_paths.size()]
+		tp.y = TerrainDB.height_at(tp) + float(pick[2])
 		var nat := ModelCatalog.instantiate_fbx(pick[0], float(pick[1]))
 		if nat != null:
 			nat.position = tp

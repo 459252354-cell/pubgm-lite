@@ -31,7 +31,7 @@ func build(cp: Vector2i) -> void:
 			var c := a + GRID + 1
 			var e := c + 1
 			for idx in [a, b, c, c, b, e]:
-				st.set_uv(Vector2(verts[idx].x * 0.25, verts[idx].z * 0.25))
+				st.set_uv(Vector2(verts[idx].x * 0.20, verts[idx].z * 0.20))
 				st.add_vertex(verts[idx])
 
 	st.generate_normals()
@@ -51,7 +51,8 @@ static func _make_material() -> StandardMaterial3D:
 	m.albedo_texture = load("res://Generated/Textures/T04_Ground_Grass.png")
 	m.normal_enabled = true
 	m.normal_texture = load("res://Generated/Textures/T04_Ground_Grass_N.png")
-	m.albedo_color = Color(0.62, 0.66, 0.52)
+	m.albedo_color = Color(0.60, 0.65, 0.50)
 	m.roughness = 0.94
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_ground_mat = m
 	return m

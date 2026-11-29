@@ -1,10 +1,16 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://island/scenes/erangel_match.gd" id="1_match"]
 [ext_resource type="Script" path="res://scripts/ui/touch_input_controller.gd" id="2_touch"]
 [ext_resource type="Script" path="res://scripts/ui/tactical_hud.gd" id="3_hud"]
 [ext_resource type="Texture2D" path="res://Generated/Textures/T18_Reticle_4x.png" id="4_reticle"]
 [ext_resource type="Texture2D" path="res://island/textures/minimap_erangel.png" id="5_minimap"]
+[ext_resource type="Texture2D" path="res://Generated/Icons/UI_Btn_Fire.png" id="6_fire"]
+[ext_resource type="Texture2D" path="res://Generated/Icons/UI_Btn_Scope.png" id="7_scope"]
+[ext_resource type="Texture2D" path="res://Generated/Icons/UI_Btn_Reload.png" id="8_reload"]
+[ext_resource type="Texture2D" path="res://Generated/Icons/UI_Btn_Jump.png" id="9_jump"]
+[ext_resource type="Texture2D" path="res://Generated/Icons/UI_Btn_Crouch.png" id="10_crouch"]
+[ext_resource type="Texture2D" path="res://Generated/Icons/UI_Btn_Prone.png" id="11_prone"]
 
 [node name="ErangelMatch" type="Node3D"]
 script = ExtResource("1_match")
@@ -12,7 +18,7 @@ script = ExtResource("1_match")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.409576, 0.286788, 0, 0.573576, 0.819152, -0.5, -0.709406, 0.496732, 0, 200, 150)
 light_color = Color(1, 0.956863, 0.878431, 1)
-light_energy = 1.15
+light_energy = 1.2
 shadow_enabled = true
 
 [node name="TouchInputController" type="Control" parent="."]
@@ -63,10 +69,10 @@ mouse_filter = 2
 color = Color(1, 0.45, 0.1, 0.85)
 
 [node name="RadarPanel" type="TextureRect" parent="TacticalHUD"]
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 156.0
-offset_bottom = 156.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 144.0
+offset_bottom = 144.0
 texture = ExtResource("5_minimap")
 expand_mode = 1
 
@@ -81,9 +87,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -160.0
-offset_top = 14.0
+offset_top = 12.0
 offset_right = 160.0
-offset_bottom = 46.0
+offset_bottom = 42.0
 
 [node name="CompassStrip" type="Label" parent="TacticalHUD/CompassPanel"]
 layout_mode = 1
@@ -98,31 +104,31 @@ text = "N | NE | E"
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -460.0
+offset_left = -360.0
 offset_top = 14.0
 offset_right = -16.0
-offset_bottom = 44.0
+offset_bottom = 42.0
 horizontal_alignment = 2
-text = "存活: 8 | 击杀: 0"
+text = "存活 8 | 淘汰 0"
 
 [node name="ViewToggleBtn" type="Button" parent="TacticalHUD"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -120.0
-offset_top = 52.0
+offset_left = -96.0
+offset_top = 48.0
 offset_right = -16.0
-offset_bottom = 88.0
-text = "第三人称"
+offset_bottom = 82.0
+text = "TPP"
 
 [node name="BannerLabel" type="Label" parent="TacticalHUD"]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -260.0
-offset_top = 56.0
-offset_right = 260.0
-offset_bottom = 90.0
+offset_left = -280.0
+offset_top = 52.0
+offset_right = 280.0
+offset_bottom = 84.0
 horizontal_alignment = 1
 text = ""
 
@@ -132,11 +138,11 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -110.0
-offset_top = 40.0
-offset_right = 110.0
-offset_bottom = 96.0
-text = "跳伞 (JUMP!)"
+offset_left = -95.0
+offset_top = 50.0
+offset_right = 95.0
+offset_bottom = 104.0
+text = "跳伞 (JUMP)"
 
 [node name="PickupBtn" type="Button" parent="TacticalHUD"]
 visible = false
@@ -146,10 +152,23 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -120.0
-offset_top = 110.0
+offset_top = 95.0
 offset_right = 120.0
-offset_bottom = 154.0
+offset_bottom = 138.0
 text = "拾取物资"
+
+[node name="VehicleBtn" type="Button" parent="TacticalHUD"]
+visible = false
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -24.0
+offset_right = -100.0
+offset_bottom = 24.0
+text = "驾驶 / 加油"
 
 [node name="CrosshairControl" type="Control" parent="TacticalHUD"]
 anchors_preset = 8
@@ -163,16 +182,40 @@ offset_right = 64.0
 offset_bottom = 64.0
 mouse_filter = 2
 
+[node name="LeftFireBtn" type="TextureButton" parent="TacticalHUD"]
+offset_left = 32.0
+offset_top = 240.0
+offset_right = 112.0
+offset_bottom = 320.0
+texture_normal = ExtResource("6_fire")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="LeftBottom" type="HBoxContainer" parent="TacticalHUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -62.0
+offset_right = 210.0
+offset_bottom = -14.0
+theme_override_constants/separation = 8
+
+[node name="MedBtn" type="Button" parent="TacticalHUD/LeftBottom"]
+custom_minimum_size = Vector2(88, 44)
+layout_mode = 2
+text = "打药(2)"
+
 [node name="BottomBars" type="VBoxContainer" parent="TacticalHUD"]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -260.0
-offset_top = -98.0
-offset_right = 20.0
-offset_bottom = -12.0
+offset_left = -170.0
+offset_top = -122.0
+offset_right = 170.0
+offset_bottom = -64.0
 
 [node name="AmmoLabel" type="Label" parent="TacticalHUD/BottomBars"]
 layout_mode = 2
@@ -180,53 +223,117 @@ horizontal_alignment = 1
 text = "30 / 30"
 
 [node name="HPBar" type="ProgressBar" parent="TacticalHUD/BottomBars"]
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 value = 100.0
+show_percentage = false
 
 [node name="EnergyBar" type="ProgressBar" parent="TacticalHUD/BottomBars"]
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 value = 65.0
+show_percentage = false
 
 [node name="SignalBar" type="ProgressBar" parent="TacticalHUD/BottomBars"]
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 value = 100.0
+show_percentage = false
 
-[node name="ActionButtons" type="HBoxContainer" parent="TacticalHUD"]
+[node name="WeaponSlots" type="HBoxContainer" parent="TacticalHUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -56.0
+offset_right = 170.0
+offset_bottom = -12.0
+theme_override_constants/separation = 10
+
+[node name="Slot1Btn" type="Button" parent="TacticalHUD/WeaponSlots"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1. M416 (30/30)"
+
+[node name="Slot2Btn" type="Button" parent="TacticalHUD/WeaponSlots"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "2. AWM (5/5)"
+
+[node name="RightCluster" type="Control" parent="TacticalHUD"]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -450.0
-offset_top = -76.0
-offset_right = -16.0
-offset_bottom = -16.0
-theme_override_constants/separation = 8
+offset_left = -310.0
+offset_top = -290.0
+offset_right = -10.0
+offset_bottom = -10.0
+mouse_filter = 2
 
-[node name="FireBtn" type="Button" parent="TacticalHUD/ActionButtons"]
-custom_minimum_size = Vector2(72, 52)
-layout_mode = 2
-text = "开火"
+[node name="RightFireBtn" type="TextureButton" parent="TacticalHUD/RightCluster"]
+offset_left = 150.0
+offset_top = 120.0
+offset_right = 258.0
+offset_bottom = 228.0
+texture_normal = ExtResource("6_fire")
+ignore_texture_size = true
+stretch_mode = 5
 
-[node name="AdsBtn" type="Button" parent="TacticalHUD/ActionButtons"]
-custom_minimum_size = Vector2(68, 52)
-layout_mode = 2
-text = "开镜"
+[node name="ScopeBtn" type="TextureButton" parent="TacticalHUD/RightCluster"]
+offset_left = 200.0
+offset_top = 24.0
+offset_right = 276.0
+offset_bottom = 100.0
+texture_normal = ExtResource("7_scope")
+ignore_texture_size = true
+stretch_mode = 5
 
-[node name="ReloadBtn" type="Button" parent="TacticalHUD/ActionButtons"]
-custom_minimum_size = Vector2(68, 52)
-layout_mode = 2
-text = "换弹"
+[node name="JumpBtn" type="TextureButton" parent="TacticalHUD/RightCluster"]
+offset_left = 110.0
+offset_top = 34.0
+offset_right = 174.0
+offset_bottom = 98.0
+texture_normal = ExtResource("9_jump")
+ignore_texture_size = true
+stretch_mode = 5
 
-[node name="VehicleBtn" type="Button" parent="TacticalHUD/ActionButtons"]
-custom_minimum_size = Vector2(96, 52)
-layout_mode = 2
-text = "上车/加油"
+[node name="CrouchBtn" type="TextureButton" parent="TacticalHUD/RightCluster"]
+offset_left = 48.0
+offset_top = 104.0
+offset_right = 112.0
+offset_bottom = 168.0
+texture_normal = ExtResource("10_crouch")
+ignore_texture_size = true
+stretch_mode = 5
 
-[node name="MedBtn" type="Button" parent="TacticalHUD/ActionButtons"]
-custom_minimum_size = Vector2(68, 52)
-layout_mode = 2
-text = "打药"
+[node name="ProneBtn" type="TextureButton" parent="TacticalHUD/RightCluster"]
+offset_left = 12.0
+offset_top = 186.0
+offset_right = 76.0
+offset_bottom = 250.0
+texture_normal = ExtResource("11_prone")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ReloadBtn" type="TextureButton" parent="TacticalHUD/RightCluster"]
+offset_left = 86.0
+offset_top = 204.0
+offset_right = 146.0
+offset_bottom = 264.0
+texture_normal = ExtResource("8_reload")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="GrenadeBtn" type="Button" parent="TacticalHUD/RightCluster"]
+offset_left = 12.0
+offset_top = 42.0
+offset_right = 88.0
+offset_bottom = 84.0
+text = "雷(3)"
 
 [node name="ResultPanel" type="Panel" parent="TacticalHUD"]
 visible = false
@@ -262,9 +369,16 @@ text = "返回主菜单"
 [connection signal="pressed" from="TacticalHUD/ViewToggleBtn" to="." method="_on_view_toggle_pressed"]
 [connection signal="pressed" from="TacticalHUD/JumpPlaneBtn" to="." method="_on_jump_plane_pressed"]
 [connection signal="pressed" from="TacticalHUD/PickupBtn" to="." method="_on_pickup_pressed"]
-[connection signal="pressed" from="TacticalHUD/ActionButtons/FireBtn" to="." method="_on_fire_pressed"]
-[connection signal="pressed" from="TacticalHUD/ActionButtons/AdsBtn" to="." method="_on_ads_pressed"]
-[connection signal="pressed" from="TacticalHUD/ActionButtons/ReloadBtn" to="." method="_on_reload_pressed"]
-[connection signal="pressed" from="TacticalHUD/ActionButtons/VehicleBtn" to="." method="_on_vehicle_pressed"]
-[connection signal="pressed" from="TacticalHUD/ActionButtons/MedBtn" to="." method="_on_med_pressed"]
+[connection signal="pressed" from="TacticalHUD/VehicleBtn" to="." method="_on_vehicle_pressed"]
+[connection signal="pressed" from="TacticalHUD/LeftFireBtn" to="." method="_on_fire_pressed"]
+[connection signal="pressed" from="TacticalHUD/LeftBottom/MedBtn" to="." method="_on_med_pressed"]
+[connection signal="pressed" from="TacticalHUD/WeaponSlots/Slot1Btn" to="." method="_on_slot1_pressed"]
+[connection signal="pressed" from="TacticalHUD/WeaponSlots/Slot2Btn" to="." method="_on_slot2_pressed"]
+[connection signal="pressed" from="TacticalHUD/RightCluster/RightFireBtn" to="." method="_on_fire_pressed"]
+[connection signal="pressed" from="TacticalHUD/RightCluster/ScopeBtn" to="." method="_on_ads_pressed"]
+[connection signal="pressed" from="TacticalHUD/RightCluster/JumpBtn" to="." method="_on_jump_pressed"]
+[connection signal="pressed" from="TacticalHUD/RightCluster/CrouchBtn" to="." method="_on_crouch_pressed"]
+[connection signal="pressed" from="TacticalHUD/RightCluster/ProneBtn" to="." method="_on_prone_pressed"]
+[connection signal="pressed" from="TacticalHUD/RightCluster/ReloadBtn" to="." method="_on_reload_pressed"]
+[connection signal="pressed" from="TacticalHUD/RightCluster/GrenadeBtn" to="." method="_on_grenade_pressed"]
 [connection signal="pressed" from="TacticalHUD/ResultPanel/VBox/BackBtn" to="." method="_on_back_menu_pressed"]
