@@ -125,6 +125,20 @@ offset_right = 620.0
 offset_bottom = 216.0
 text = "S13 60帧验收"
 
+[node name="GotoS17Button" type="Button" parent="HUD"]
+offset_left = 636.0
+offset_top = 180.0
+offset_right = 850.0
+offset_bottom = 216.0
+text = "S17 海岛25种写实建筑"
+
+[node name="GotoIslandButton" type="Button" parent="HUD"]
+offset_left = 866.0
+offset_top = 180.0
+offset_right = 1080.0
+offset_bottom = 216.0
+text = "进入 8km 海岛全图"
+
 [connection signal="pressed" from="HUD/RedetectButton" to="." method="_on_redetect_pressed"]
 [connection signal="pressed" from="HUD/ScreenshotButton" to="." method="_on_screenshot_pressed"]
 [connection signal="pressed" from="HUD/GotoS05Button" to="." method="_on_goto_s05_pressed"]
@@ -139,3 +153,5 @@ text = "S13 60帧验收"
 [connection signal="pressed" from="HUD/GotoS14Button" to="." method="_on_goto_s14_pressed"]
 [connection signal="pressed" from="HUD/GotoS16Button" to="." method="_on_goto_s16_pressed"]
 [connection signal="pressed" from="HUD/GotoS13Button" to="." method="_on_goto_s13_pressed"]
+[connection signal="pressed" from="HUD/GotoS17Button" to="." method="_on_goto_s17_pressed"]
+[connection signal="pressed" from="HUD/GotoIslandButton" to="." method="_on_goto_island_pressed"]

@@ -8,7 +8,7 @@ static func predict_trajectory(origin: Vector3, velocity: Vector3, world: World3
 	var pos := origin
 	var vel := velocity
 	var ray := PhysicsRayQueryParameters3D.new()
-	for i in range(30): # 3s at 0.1s step (Chapter 13.1)
+	for i in range(30):
 		pts.append(pos)
 		vel.y -= 9.8 * 0.1
 		var next := pos + vel * 0.1
@@ -24,13 +24,20 @@ static func predict_trajectory(origin: Vector3, velocity: Vector3, world: World3
 static func spawn_throwable(parent: Node, kind: int, origin: Vector3, velocity: Vector3) -> RigidBody3D:
 	var rb := RigidBody3D.new()
 	rb.position = origin
-	var mi := MeshInstance3D.new()
-	mi.mesh = MeshBuilder.new().add_cylinder(0.05, 0.12, 8).to_mesh("SM_Throw", false)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.22, 0.35, 0.20) if kind == Kind.FRAG else Color(0.55, 0.58, 0.60)
-	mi.material_override = mat
-	rb.add_child(mi)
-	MeshBuilder.auto_collider(rb, mi.mesh.get_aabb(), MeshBuilder.ColliderKind.BOX)
+
+	var fbx_node: Node3D = null
+	if ModelCatalog.THROWABLE_FBX.has(kind):
+		fbx_node = ModelCatalog.instantiate_fbx(ModelCatalog.THROWABLE_FBX[kind], 0.18)
+
+	if fbx_node != null:
+		rb.add_child(fbx_node)
+		MeshBuilder.auto_collider(rb, AABB(Vector3(-0.06, -0.09, -0.06), Vector3(0.12, 0.18, 0.12)), MeshBuilder.ColliderKind.BOX)
+	else:
+		var mi := MeshInstance3D.new()
+		mi.mesh = MeshBuilder.new().add_cylinder(0.05, 0.12, 8).to_mesh("SM_Throw", false)
+		rb.add_child(mi)
+		MeshBuilder.auto_collider(rb, mi.mesh.get_aabb(), MeshBuilder.ColliderKind.BOX)
+
 	parent.add_child(rb)
 	rb.linear_velocity = velocity
 
@@ -51,7 +58,8 @@ static func _detonate(parent: Node, kind: int, pos: Vector3) -> void:
 			scorch.global_position = Vector3(pos.x, 0.05, pos.z)
 			parent.add_child(scorch)
 			if OS.has_feature("mobile"): Input.vibrate_handheld(200)
-			print("[Throwable] FRAG detonated at %s (Radius 5m, Center 100 -> Edge 20)" % str(pos))
+			if parent.has_node("/root/AudioManager"):
+				parent.get_node("/root/AudioManager").play_2d(AudioPaths.EXPLOSION_FRAG)
 		Kind.SMOKE:
 			var smoke_tex: Texture2D = load("res://Generated/Textures/T22_VFX_Smoke.png")
 			var smat := StandardMaterial3D.new()

@@ -2,8 +2,17 @@ class_name ProceduralWeaponFactory
 extends RefCounted
 
 static func build_from_spec(spec: Dictionary) -> Node3D:
+	var wid: String = spec["id"]
+	if ModelCatalog.WEAPON_FBX.has(wid):
+		var fbx_path: String = ModelCatalog.WEAPON_FBX[wid]
+		var target_len := 0.25 if spec["cat"] == "Pistol" else (0.95 if spec["cat"] in ["SR", "DMR"] else 0.72)
+		var fbx_node := ModelCatalog.instantiate_fbx(fbx_path, target_len)
+		if fbx_node != null:
+			fbx_node.name = "PF_Weapon_" + wid
+			return fbx_node
+
 	var root := Node3D.new()
-	root.name = "PF_Weapon_" + spec["id"]
+	root.name = "PF_Weapon_" + wid
 	var style: String = spec["style"]
 	var base_col: Color = spec["color"]
 
@@ -22,8 +31,6 @@ static func build_from_spec(spec: Dictionary) -> Node3D:
 			var scale_l := 1.35 if style == "pistol_heavy" else 1.0
 			mb.add_box(0.028, 0.036, 0.17 * scale_l, 1)
 			mb.combine(MeshBuilder.new().add_box(0.026, 0.09, 0.04, 1), Vector3(0, -0.055, 0.05))
-			if style == "revolver":
-				mb.combine(MeshBuilder.new().add_cylinder(0.022, 0.045, 8), Vector3(0, 0.0, 0.0))
 		"pan":
 			mb.add_cylinder(0.13, 0.03, 12)
 			mb.combine(MeshBuilder.new().add_box(0.025, 0.018, 0.18, 1), Vector3(0, 0.0, 0.21))
@@ -43,30 +50,14 @@ static func build_from_spec(spec: Dictionary) -> Node3D:
 			var is_compact := style in ["smg_compact", "smg_box", "smg_p90", "smg_drum", "smg_helical", "bullpup_short"]
 			var body_len := 0.52 if is_long else (0.28 if is_compact else 0.40)
 			var barrel_len := 0.42 if is_long else (0.14 if is_compact else 0.26)
-
-			# Receiver + Handguard
 			mb.add_box(0.042, 0.075, body_len, 1)
-			# Barrel
-			var barrel := MeshBuilder.new().add_cylinder(0.014 if style == "vss_int" else 0.011, barrel_len, 8)
-			mb.combine(barrel, Vector3(0, 0.01, -(body_len * 0.5 + barrel_len * 0.5)))
-			# Grip
+			mb.combine(MeshBuilder.new().add_cylinder(0.011, barrel_len, 8), Vector3(0, 0.01, -(body_len * 0.5 + barrel_len * 0.5)))
 			mb.combine(MeshBuilder.new().add_box(0.03, 0.10, 0.04, 1), Vector3(0, -0.07, 0.06))
-			# Stock (omit for bullpup)
 			if not style.begins_with("bullpup") and style != "smg_p90":
 				mb.combine(MeshBuilder.new().add_box(0.036, 0.10, 0.20, 1), Vector3(0, -0.01, body_len * 0.5 + 0.10))
-			# Magazine variations
-			if style == "lmg_pan":
-				mb.combine(MeshBuilder.new().add_cylinder(0.11, 0.04, 12), Vector3(0, 0.06, -0.04))
-			elif style == "smg_drum":
-				mb.combine(MeshBuilder.new().add_cylinder(0.075, 0.04, 10), Vector3(0, -0.09, -0.05))
-			elif style == "lmg_box":
-				mb.combine(MeshBuilder.new().add_box(0.12, 0.14, 0.10, 1), Vector3(0.04, -0.09, -0.05))
-			elif style == "smg_p90":
-				mb.combine(MeshBuilder.new().add_box(0.045, 0.03, 0.24, 1), Vector3(0, 0.055, -0.04))
-			else:
-				mb.combine(MeshBuilder.new().add_box(0.025, 0.13, 0.05, 1), Vector3(0, -0.09, -0.06))
+			mb.combine(MeshBuilder.new().add_box(0.025, 0.13, 0.05, 1), Vector3(0, -0.09, -0.06))
 
-	var mesh := mb.to_mesh("SM_Weapon_" + spec["id"], false, 2500)
+	var mesh := mb.to_mesh("SM_Weapon_" + wid, false, 2500)
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = wood_mat if style.begins_with("wood") else mat

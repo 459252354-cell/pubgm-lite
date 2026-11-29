@@ -17,20 +17,29 @@ func _ready() -> void:
 	_world_root.add_child(apt_root)
 	_visualize_spawns(apt_root, apt["spawns"], Color(1.0, 0.75, 0.2))
 
+	# Place uploaded Red & Green Container FBX props
+	var c_red := ModelCatalog.instantiate_fbx(ModelCatalog.PROP_FBX["container_red"], 6.0)
+	if c_red != null:
+		c_red.position = Vector3(-3.0, 0.0, 12.0)
+		_world_root.add_child(c_red)
+	var c_green := ModelCatalog.instantiate_fbx(ModelCatalog.PROP_FBX["container_green"], 6.0)
+	if c_green != null:
+		c_green.position = Vector3(4.0, 0.0, 12.0)
+		_world_root.add_child(c_green)
+
 	var total_spawns: int = wh["spawns"].size() + apt["spawns"].size()
 	var sample_w := SpawnPointData.compute_final_weight(10.0, SpawnPointData.ZoneTier.CORE, 3.0, 12.0, true)
-	_info_label.text = "S12 建筑拼装与点位可视化 | 大仓(15点) + 三层公寓(39点) = %d 点位 | 核心区稀有权重=%.1f" % [total_spawns, sample_w]
+	_info_label.text = "S12 建筑拼装与点位可视化 | 大仓(15点) + 三层公寓(39点) + 红绿集装箱FBX | 核心区权重=%.1f" % sample_w
 
 func _build_terrain_and_foliage() -> void:
 	var floor_mi := MeshInstance3D.new()
-	floor_mi.mesh = MeshBuilder.new().add_plane(120, 120, 8).to_mesh("SM_S12_Terrain", false)
+	floor_mi.mesh = MeshBuilder.new().add_plane(120, 120, 4).to_mesh("SM_S12_Terrain", false)
 	var fmat := StandardMaterial3D.new()
 	fmat.albedo_texture = load("res://Generated/Textures/T04_Ground_Grass.png")
 	fmat.uv1_scale = Vector3(30, 30, 1)
 	floor_mi.material_override = fmat
 	_world_root.add_child(floor_mi)
 
-	# MultiMeshInstance3D Foliage (200 grass tufts)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = MeshBuilder.new().add_billboard(0.8, 0.7).to_mesh("SM_GrassTuft", false)
@@ -62,6 +71,4 @@ func _visualize_spawns(parent: Node3D, points: Array[Vector3], col: Color) -> vo
 		parent.add_child(mi)
 
 func _on_screenshot_pressed() -> void:
-	var img := get_viewport().get_texture().get_image()
-	img.save_png("user://s12_check.png")
-	print("[S12 Screenshot] Saved user://s12_check.png")
+	get_viewport().get_texture().get_image().save_png("user://s12_check.png")

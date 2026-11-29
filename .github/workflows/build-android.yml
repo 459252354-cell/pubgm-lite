@@ -15,11 +15,8 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Fix Case & Setup Android Templates
+      - name: Setup Android SDK, Java & Export Templates
         run: |
-          if [ -d Scripts ] && [ ! -e scripts ]; then
-            cp -r Scripts scripts
-          fi
           mkdir -p ~/.local/share ~/.config/godot ~/.android
           if [ -d /root/.local/share/godot ] && [ ! -e ~/.local/share/godot ]; then
             ln -s /root/.local/share/godot ~/.local/share/godot
@@ -48,7 +45,7 @@ jobs:
         run: |
           mkdir -p build/android
           godot --headless --import || true
-          godot --headless --verbose --export-debug "Android" build/android/PUBGM-Lite.apk
+          godot --headless --verbose --export-release "Android" build/android/PUBGM-Lite.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

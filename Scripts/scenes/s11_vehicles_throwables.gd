@@ -24,7 +24,14 @@ func _ready() -> void:
 		add_child(v)
 		_vehicles.append(v)
 
-	_info_label.text = "S11 载具三型侧视俯视 (轿车 / 吉普 / 沙地越野车) + 投掷物测试 | 轮子贴地无悬浮"
+	# Also display Tank FBX from uploaded pack
+	var tank := ModelCatalog.instantiate_fbx(ModelCatalog.TANK_FBX[0], 5.5)
+	if tank != null:
+		tank.position = Vector3(0, 0.0, -6.5)
+		tank.rotation_degrees.y = -25.0
+		add_child(tank)
+
+	_info_label.text = "S11 载具三型 (轿车/吉普/越野) + 坦克FBX + 投掷物FBX | 轮子贴地无悬浮"
 
 func _on_frag_pressed() -> void:
 	ThrowableSystem.spawn_throwable(self, ThrowableSystem.Kind.FRAG, Vector3(-2, 1.5, 5), Vector3(0.5, 5.5, -5.0))
@@ -33,14 +40,10 @@ func _on_smoke_pressed() -> void:
 	ThrowableSystem.spawn_throwable(self, ThrowableSystem.Kind.SMOKE, Vector3(2, 1.5, 5), Vector3(-0.5, 5.0, -5.0))
 
 func _on_burst_pressed() -> void:
-	if _vehicles.size() > 0:
-		_vehicles[0].burst_tire(0)
+	if _vehicles.size() > 0: _vehicles[0].burst_tire(0)
 
 func _on_explode_pressed() -> void:
-	if _vehicles.size() > 1:
-		_vehicles[1].explode_to_wreck()
+	if _vehicles.size() > 1: _vehicles[1].explode_to_wreck()
 
 func _on_screenshot_pressed() -> void:
-	var img := get_viewport().get_texture().get_image()
-	img.save_png("user://s11_check.png")
-	print("[S11 Screenshot] Saved user://s11_check.png")
+	get_viewport().get_texture().get_image().save_png("user://s11_check.png")
