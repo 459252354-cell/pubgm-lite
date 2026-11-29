@@ -3,17 +3,20 @@ extends Node3D
 enum MatchPhase { SPAWN_WAIT, PLANE, FREEFALL, PARACHUTE, COMBAT, MATCH_OVER }
 
 var phase: int = MatchPhase.SPAWN_WAIT
-var phase_timer: float = 6.0
+var phase_timer: float = 5.0
 var match_time: float = 0.0
 var kills: int = 0
 var total_damage: float = 0.0
 var alive_bots: int = 8
 var gas_cans: int = 1
 var current_weapon_id: String = "m416"
+var is_tpp: bool = true
 
 var _player: CharacterLocomotion
 var _cam: Camera3D
-var _weapon_node: Node3D
+var _tp_skel: Skeleton3D
+var _tp_weapon_socket: Node3D
+var _fp_weapon_socket: Node3D
 var _ballistics: BallisticsManager
 var _chunk_loader: ChunkLoader
 var _zone: ZoneManager
@@ -23,7 +26,7 @@ var _vehicle: ProceduralVehicle
 var _in_vehicle: bool = false
 
 var _yaw_deg: float = 0.0
-var _pitch_deg: float = 0.0
+var _pitch_deg: float = -8.0
 var _recoil_pitch: float = 0.0
 var _move_vec: Vector2 = Vector2.ZERO
 var _is_sprinting: bool = false
@@ -45,6 +48,7 @@ var _nearby_loot: Area3D = null
 @onready var _result_panel: Panel = $TacticalHUD/ResultPanel
 @onready var _result_label: Label = $TacticalHUD/ResultPanel/VBox/ResultLabel
 @onready var _vehicle_btn: Button = $TacticalHUD/ActionButtons/VehicleBtn
+@onready var _view_btn: Button = $TacticalHUD/ViewToggleBtn
 
 func _ready() -> void:
 	_setup_environment()
@@ -63,14 +67,13 @@ func _ready() -> void:
 		_enter_spawn_wait()
 
 func _setup_environment() -> void:
-	# Real ProceduralSkyMaterial so sky is atmospheric blue-grey, NEVER blown-out white!
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.28, 0.36, 0.44)
-	sky_mat.sky_horizon_color = Color(0.62, 0.66, 0.68)
-	sky_mat.ground_bottom_color = Color(0.22, 0.24, 0.20)
-	sky_mat.ground_horizon_color = Color(0.50, 0.52, 0.48)
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
+	sky_mat.sky_top_color = Color(0.16, 0.26, 0.38)
+	sky_mat.sky_horizon_color = Color(0.45, 0.52, 0.58)
+	sky_mat.ground_bottom_color = Color(0.20, 0.22, 0.18)
+	sky_mat.ground_horizon_color = Color(0.40, 0.44, 0.40)
+	sky_mat.sky_energy_multiplier = 0.85
+	var sky := Sky.new(); sky.sky_material = sky_mat
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -78,11 +81,11 @@ func _setup_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#8A9AAA")
 	env.ambient_light_energy = 0.55
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_light_color = Color("#9EA8B0")
-	env.fog_density = 0.0012
+	env.fog_light_color = Color("#8A96A0")
+	env.fog_density = 0.0010
 	var we := WorldEnvironment.new(); we.environment = env; add_child(we)
 
 func _setup_world() -> void:
@@ -90,7 +93,7 @@ func _setup_world() -> void:
 	ocean.mesh = MeshBuilder.new().add_plane(22000.0, 22000.0, 1).to_mesh("SM_Ocean", false)
 	ocean.position.y = TerrainDB.SEA_LEVEL
 	var omat := StandardMaterial3D.new()
-	omat.albedo_color = Color(0.11, 0.28, 0.38, 0.95)
+	omat.albedo_color = Color(0.11, 0.26, 0.36, 0.95)
 	omat.roughness = 0.2
 	ocean.material_override = omat
 	add_child(ocean)
@@ -116,72 +119,106 @@ func _setup_player() -> void:
 	col.shape = cap; col.position.y = 0.9
 	_player.add_child(col); _player.collider = col
 
-	var pivot := Node3D.new(); pivot.position.y = 1.62
+	# Third-person character skeleton (T01 Woodland Camo + Helmet + Backpack)
+	_tp_skel = CharacterSkeletonBuilder.build_humanoid_skeleton()
+	var camo := StandardMaterial3D.new()
+	camo.albedo_texture = load("res://Generated/Textures/T01_Camo_Woodland.png")
+	CharacterSkeletonBuilder.build_third_person_character(_tp_skel, camo)
+	_player.add_child(_tp_skel)
+	_player.skeleton = _tp_skel
+
+	var w_attach := BoneAttachment3D.new()
+	w_attach.bone_name = "RightHand"
+	_tp_skel.add_child(w_attach)
+	_tp_weapon_socket = Node3D.new()
+	_tp_weapon_socket.position = Vector3(0, 0.05, -0.15)
+	w_attach.add_child(_tp_weapon_socket)
+
+	var pivot := Node3D.new(); pivot.position = Vector3(0, 1.55, 0)
 	_player.add_child(pivot); _player.camera_pivot = pivot
 
-	_cam = Camera3D.new(); _cam.far = 450.0; _cam.fov = 75.0
+	_cam = Camera3D.new(); _cam.far = 500.0; _cam.fov = 75.0
 	pivot.add_child(_cam)
 
-	# Real FBX Weapon mounted cleanly in FPS view (No boxy placeholders!)
-	var mount := Node3D.new()
-	mount.name = "FPS_WeaponMount"
-	mount.position = Vector3(0.24, -0.22, -0.45)
-	pivot.add_child(mount)
-	_player.fps_weapon_mount = mount
+	_fp_weapon_socket = Node3D.new()
+	_fp_weapon_socket.position = Vector3(0.24, -0.22, -0.45)
+	pivot.add_child(_fp_weapon_socket)
+	_player.fps_weapon_mount = _fp_weapon_socket
+
 	_equip_fbx_weapon("m416")
 
 	# Real Parachute.obj model
 	_chute = ModelCatalog.instantiate_fbx("res://Models/Parachute/Parachute.obj", 4.5)
 	if _chute == null:
 		_chute = Node3D.new()
-	_chute.position = Vector3(0, 3.0, 0)
+	_chute.position = Vector3(0, 3.2, 0)
 	_chute.visible = false
 	_player.add_child(_chute)
 
 	add_child(_player)
 	_chunk_loader.set_target(_player)
 	_hud.set_ammo(_ammo, _mag_size)
+	_apply_camera_mode()
+
+func _apply_camera_mode() -> void:
+	if phase == MatchPhase.PLANE:
+		_tp_skel.visible = false
+		_fp_weapon_socket.visible = false
+		return
+	var show_tp := is_tpp or _is_ads == false and (phase in [MatchPhase.FREEFALL, MatchPhase.PARACHUTE] or is_tpp)
+	if _is_ads:
+		show_tp = false
+	_tp_skel.visible = show_tp
+	_fp_weapon_socket.visible = not show_tp
+	if phase == MatchPhase.FREEFALL or phase == MatchPhase.PARACHUTE:
+		_cam.position = Vector3(0.4, 1.4, 5.2)
+	elif show_tp:
+		_cam.position = Vector3(0.55, 0.35, 2.8) # Classic PUBG Mobile over-the-shoulder TPP!
+	else:
+		_cam.position = Vector3.ZERO
 
 func _equip_fbx_weapon(wid: String) -> void:
 	current_weapon_id = wid
-	if _weapon_node != null and is_instance_valid(_weapon_node):
-		_weapon_node.queue_free()
-	var fbx_path: String = ModelCatalog.WEAPON_FBX.get(wid, "res://Models/FBX/Weapons/AssaultRifle2_1.fbx")
-	_weapon_node = ModelCatalog.instantiate_fbx(fbx_path, 0.78)
-	if _weapon_node != null:
-		_weapon_node.rotation_degrees.y = 90.0 # align FBX barrel forward (-Z)
-		_player.fps_weapon_mount.add_child(_weapon_node)
+	for sock in [_fp_weapon_socket, _tp_weapon_socket]:
+		for c in sock.get_children(): c.queue_free()
+		var fbx_path: String = ModelCatalog.WEAPON_FBX.get(wid, "res://Models/FBX/Weapons/AssaultRifle2_1.fbx")
+		var w := ModelCatalog.instantiate_fbx(fbx_path, 0.78)
+		if w != null:
+			w.rotation_degrees.y = 90.0
+			sock.add_child(w)
 
 func _enter_spawn_wait() -> void:
 	phase = MatchPhase.SPAWN_WAIT
-	phase_timer = 6.0
-	var spawn_pos := Vector3(-200.0, TerrainDB.height_at(Vector3(-200, 0, 300)) + 1.5, 300.0)
+	phase_timer = 5.0
+	var spawn_pos := Vector3(-200.0, TerrainDB.height_at(Vector3(-200, 0, 300)) + 0.5, 300.0)
 	_player.global_position = spawn_pos
 	_chunk_loader.force_load_around(spawn_pos)
 	_jump_plane_btn.visible = true
 	_jump_plane_btn.text = "立即登机起飞"
+	_apply_camera_mode()
 
 func _enter_plane() -> void:
 	phase = MatchPhase.PLANE
-	_plane = ModelCatalog.instantiate_fbx("res://Models/C130/scene.gltf", 22.0)
+	_plane = ModelCatalog.instantiate_fbx("res://Models/C130/scene.gltf", 24.0)
 	if _plane == null:
 		_plane = C130Plane.new()
-	_plane.position = Vector3(-200.0, 260.0, 750.0)
+	_plane.position = Vector3(-200.0, 240.0, 680.0)
 	add_child(_plane)
 	_chunk_loader.force_load_around(Vector3(-200, 0, 300))
 	_player.set_physics_process(false)
 	_jump_plane_btn.visible = true
 	_jump_plane_btn.text = "跳伞 (JUMP!)"
+	_apply_camera_mode()
 
 func _enter_parachute_over_pochinki() -> void:
 	phase = MatchPhase.PARACHUTE
 	_jump_plane_btn.visible = false
-	var start_pos := Vector3(-200.0, TerrainDB.height_at(Vector3(-200, 0, 300)) + 120.0, 300.0)
+	var start_pos := Vector3(-200.0, TerrainDB.height_at(Vector3(-200, 0, 300)) + 110.0, 300.0)
 	_player.global_position = start_pos
 	_chunk_loader.force_load_around(start_pos)
 	_player.set_physics_process(false)
 	_chute.visible = true
-	_banner_label.text = "开伞滑翔中 — 即将着陆 Pochinki"
+	_apply_camera_mode()
 
 func _enter_combat() -> void:
 	phase = MatchPhase.COMBAT
@@ -189,7 +226,8 @@ func _enter_combat() -> void:
 	_jump_plane_btn.visible = false
 	_chunk_loader.force_load_around(_player.global_position)
 	_player.set_physics_process(true)
-	_banner_label.text = "已着陆 Pochinki — 搜物资 / 开吉普 / 淘汰敌人"
+	_apply_camera_mode()
+	_banner_label.text = "已着陆 Pochinki — 搜集地上真枪/汽油桶，淘汰全部敌人"
 	_spawn_nearby_vehicle_loot_and_bots()
 	get_tree().create_timer(4.0).timeout.connect(func():
 		if is_instance_valid(_banner_label): _banner_label.text = ""
@@ -197,7 +235,6 @@ func _enter_combat() -> void:
 
 func _spawn_nearby_vehicle_loot_and_bots() -> void:
 	var p := _player.global_position
-	# Spawn nearby Jeep + ground weapons/GasCan/FirstAid right in sight!
 	var v_pos := Vector3(p.x + 10.0, TerrainDB.height_at(Vector3(p.x + 10.0, 0, p.z - 8.0)) + 0.6, p.z - 8.0)
 	_vehicle = ProceduralVehicle.new()
 	_vehicle.position = v_pos
@@ -207,13 +244,13 @@ func _spawn_nearby_vehicle_loot_and_bots() -> void:
 	var starter_loot := ["akm", "kar98k", "p90", "gas_can", "first_aid", "med_kit"]
 	for i in range(starter_loot.size()):
 		var lx := p.x + (i - 2.5) * 2.2
-		var lz := p.z - 4.5
+		var lz := p.z - 5.0
 		var ly := TerrainDB.height_at(Vector3(lx, 0, lz))
 		ErangelLootSpawner.spawn_specific(self, Vector3(lx, ly, lz), starter_loot[i])
 
 	for i in range(alive_bots):
 		var ang := float(i) / float(alive_bots) * TAU
-		var dist := randf_range(30.0, 80.0)
+		var dist := randf_range(28.0, 75.0)
 		var bx := p.x + cos(ang) * dist
 		var bz := p.z + sin(ang) * dist
 		var by := TerrainDB.height_at(Vector3(bx, 0, bz))
@@ -247,10 +284,13 @@ func _process(delta: float) -> void:
 			_enter_plane()
 	elif phase == MatchPhase.PLANE:
 		_plane.position.z -= 62.0 * delta
-		_player.global_position = _plane.position + Vector3(0, -3.5, 0)
+		# Third-person chase camera 28m behind & 8m above C-130 (looking at the plane + island below!)
+		_player.global_position = _plane.position + Vector3(0, 8.0, 28.0)
+		_cam.look_at(_plane.global_position, Vector3.UP)
 		_banner_label.text = "C-130 航线飞行中 — 点击下方跳伞"
-		if _plane.position.z < 50.0:
+		if _plane.position.z < 100.0:
 			_on_jump_plane_pressed()
+		return
 	elif phase == MatchPhase.FREEFALL or phase == MatchPhase.PARACHUTE:
 		var fall_spd := 42.0 if phase == MatchPhase.FREEFALL else 16.0
 		var ground_y := TerrainDB.height_at(_player.global_position)
@@ -312,12 +352,9 @@ func _on_pickup_pressed() -> void:
 	if _nearby_loot == null or not is_instance_valid(_nearby_loot): return
 	var lid: String = str(_nearby_loot.get_meta("loot_id"))
 	var lcat: String = str(_nearby_loot.get_meta("loot_cat"))
-	if lcat == "weapon":
-		_equip_fbx_weapon(lid)
-	elif lcat == "med":
-		_medkits += 1
-	elif lcat == "fuel":
-		gas_cans += 1
+	if lcat == "weapon": _equip_fbx_weapon(lid)
+	elif lcat == "med": _medkits += 1
+	elif lcat == "fuel": gas_cans += 1
 	if has_node("/root/AudioManager"):
 		get_node("/root/AudioManager").play_2d(AudioPaths.ITEM_PICKUP)
 	_nearby_loot.queue_free()
@@ -329,7 +366,15 @@ func _on_jump_plane_pressed() -> void:
 	elif phase == MatchPhase.PLANE:
 		phase = MatchPhase.FREEFALL
 		_jump_plane_btn.visible = false
+		_player.global_position = _plane.position + Vector3(0, -4.0, 0)
+		_plane.queue_free()
+		_apply_camera_mode()
 		_banner_label.text = "自由落体中 (150米自动开伞)"
+
+func _on_view_toggle_pressed() -> void:
+	is_tpp = not is_tpp
+	_view_btn.text = "第三人称" if is_tpp else "第一人称"
+	_apply_camera_mode()
 
 func _on_fire_pressed() -> void:
 	if phase != MatchPhase.COMBAT or _in_vehicle: return
@@ -365,6 +410,7 @@ func _on_ads_pressed() -> void:
 	_touch.is_ads = _is_ads
 	_player.set_aiming(_is_ads)
 	_hud.set_ads(_is_ads)
+	_apply_camera_mode()
 
 func _on_reload_pressed() -> void:
 	_ammo = _mag_size

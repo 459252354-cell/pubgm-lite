@@ -5,7 +5,7 @@ const CHUNK := 500.0
 const HALF := CHUNK * 0.5
 const LOAD_R := 1
 const KEEP_R := 2
-const THROTTLE := 0.2
+const THROTTLE := 0.25
 
 var loaded: Dictionary = {}
 var _timer: float = 0.0
@@ -59,35 +59,45 @@ func _populate_city_and_nature(chunk_node: Node3D, origin: Vector2) -> void:
 		var c: Vector2 = cfg["pos"]
 		if absf(c.x - origin.x) > HALF + float(cfg["radius"]) or absf(c.y - origin.y) > HALF + float(cfg["radius"]):
 			continue
-		var count := int(float(cfg["radius"]) * float(cfg["dens"]) * 0.06)
+
+		# Place town asphalt main street
+		var road_p := Vector3(c.x, TerrainDB.height_at(Vector3(c.x, 0, c.y)) + 0.08, c.y)
+		if absf(c.x - origin.x) <= HALF and absf(c.y - origin.y) <= HALF:
+			var road := MeshInstance3D.new()
+			road.mesh = MeshBuilder.new().add_plane(10.0, float(cfg["radius"]) * 1.4, 1).to_mesh("SM_TownRoad", false)
+			var rmat := StandardMaterial3D.new(); rmat.albedo_color = Color("#4A4A48"); rmat.roughness = 0.85
+			road.material_override = rmat
+			road.position = road_p
+			chunk_node.add_child(road)
+
+		# Place buildings along street blocks
+		var count := mini(22, int(float(cfg["radius"]) * float(cfg["dens"]) * 0.07))
 		for i in range(count):
-			var ang := float(i) * 2.399
-			var r: float = sqrt(float(i + 1) / float(maxi(1, count))) * float(cfg["radius"]) * 0.72
-			var x: float = c.x + cos(ang) * r
-			var z: float = c.y + sin(ang) * r
+			var side := -1.0 if (i % 2 == 0) else 1.0
+			var row_z := (float(i / 2) - float(count / 4)) * 22.0
+			var x: float = c.x + side * 18.0
+			var z: float = c.y + row_z
 			if absf(x - origin.x) > HALF or absf(z - origin.y) > HALF: continue
-			var p := Vector3(x, 0, z)
-			if not TerrainDB.is_land(p): continue
-			p.y = TerrainDB.height_at(p)
-			var b_spec: Dictionary = ErangelBuildingFactory.BUILDING_CATALOG[i % 18]
+			var p := Vector3(x, TerrainDB.height_at(Vector3(x, 0, z)), z)
+			var b_spec: Dictionary = ErangelBuildingFactory.BUILDING_CATALOG[i % 20]
 			var b := ErangelBuildingFactory.build_building(b_spec)
 			b.position = p
-			b.rotation.y = float(i % 4) * PI * 0.5
+			b.rotation.y = PI * 0.5 if side < 0 else -PI * 0.5
 			chunk_node.add_child(b)
-			# Spawn 2 ground loot items near building entrance
-			ErangelLootSpawner.spawn_random(chunk_node, p + Vector3(2.5, 0.0, 2.5), int(cfg["loot"]))
-			ErangelLootSpawner.spawn_random(chunk_node, p + Vector3(-2.5, 0.0, 2.0), int(cfg["loot"]))
+			# Spawn 2 ground loot items in front of each building
+			ErangelLootSpawner.spawn_random(chunk_node, p + Vector3(-side * 7.5, 0.0, 0.0), int(cfg["loot"]))
+			ErangelLootSpawner.spawn_random(chunk_node, p + Vector3(-side * 7.5, 0.0, 3.0), int(cfg["loot"]))
 
-	# Realistic Pripyat Nature (MEGAKIT Pine, CommonTree, Bush, Rock retextured to desaturated olive/grey-brown)
+	# Realistic Pripyat Nature (MEGAKIT Pine, CommonTree, Bush, Rock)
 	var nat_paths := [
-		["res://Models/Nature/Pine_1.fbx", 8.5],
-		["res://Models/Nature/CommonTree_1.fbx", 7.5],
-		["res://Models/Nature/Bush_Common.fbx", 1.8],
-		["res://Models/Nature/Rock_Medium_1.fbx", 2.4],
+		["res://Models/Nature/Pine_1.fbx", 9.0],
+		["res://Models/Nature/CommonTree_1.fbx", 8.0],
+		["res://Models/Nature/Bush_Common.fbx", 2.0],
+		["res://Models/Nature/Rock_Medium_1.fbx", 2.8],
 	]
-	for t_idx in range(28):
-		var tx := origin.x + sin(float(t_idx) * 12.9898) * (HALF * 0.9)
-		var tz := origin.y + cos(float(t_idx) * 78.233) * (HALF * 0.9)
+	for t_idx in range(32):
+		var tx := origin.x + sin(float(t_idx) * 12.9898) * (HALF * 0.88)
+		var tz := origin.y + cos(float(t_idx) * 78.233) * (HALF * 0.88)
 		var tp := Vector3(tx, 0, tz)
 		if not TerrainDB.is_land(tp): continue
 		tp.y = TerrainDB.height_at(tp)
