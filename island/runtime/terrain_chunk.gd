@@ -3,9 +3,10 @@ extends MeshInstance3D
 
 const MAP_SIZE := 8000.0
 const CHUNK := 500.0
-const GRID := 64 # 500/64 ~ 7.8m mobile-friendly quad size
+const GRID := 48
 
 var chunk_pos: Vector2i = Vector2i.ZERO
+static var _ground_mat: StandardMaterial3D
 
 func build(cp: Vector2i) -> void:
 	chunk_pos = cp
@@ -30,15 +31,28 @@ func build(cp: Vector2i) -> void:
 			var c := a + GRID + 1
 			var e := c + 1
 			for idx in [a, b, c, c, b, e]:
-				st.set_uv(Vector2(verts[idx].x * 0.05, verts[idx].z * 0.05))
+				st.set_uv(Vector2(verts[idx].x * 0.08, verts[idx].z * 0.08))
 				st.add_vertex(verts[idx])
 
 	st.generate_normals()
 	mesh = st.commit()
 	global_position = Vector3.ZERO
 
+	# Add terrain collision so player/vehicles stand solidly on ground
+	var sb := StaticBody3D.new()
+	var col := CollisionShape3D.new()
+	col.shape = mesh.create_trimesh_shape()
+	sb.add_child(col)
+	add_child(sb)
+
 static func _make_material() -> StandardMaterial3D:
+	if _ground_mat != null:
+		return _ground_mat
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.42, 0.48, 0.32) # #6B7A52 wild grass-mud tone
-	m.roughness = 0.95
+	m.albedo_texture = load("res://Generated/Textures/T04_Ground_Grass.png")
+	m.normal_enabled = true
+	m.normal_texture = load("res://Generated/Textures/T04_Ground_Grass_N.png")
+	m.albedo_color = Color(0.78, 0.82, 0.72) # desaturated Pripyat grass-mud
+	m.roughness = 0.92
+	_ground_mat = m
 	return m
