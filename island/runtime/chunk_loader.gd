@@ -59,9 +59,9 @@ func _populate_city_and_loot(chunk_node: Node3D, origin: Vector2) -> void:
 		var count := int(cfg["radius"] * cfg["dens"] * 0.08)
 		for i in range(count):
 			var ang := float(i) * 2.399
-			var r := sqrt(float(i + 1) / float(maxi(1, count))) * cfg["radius"] * 0.75
-			var x := c.x + cos(ang) * r
-			var z := c.y + sin(ang) * r
+			var r: float = sqrt(float(i + 1) / float(maxi(1, count))) * float(cfg["radius"]) * 0.75
+			var x: float = c.x + cos(ang) * r
+			var z: float = c.y + sin(ang) * r
 			if absf(x - origin.x) > HALF or absf(z - origin.y) > HALF: continue
 			var p := Vector3(x, 0, z)
 			if not TerrainDB.is_land(p): continue

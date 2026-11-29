@@ -1,0 +1,143 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/scenes/game_entry.gd" id="1_entry"]
+
+[node name="GameEntry" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_entry")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.11, 0.13, 0.14, 1)
+
+[node name="CenterPanel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -180.0
+offset_right = 260.0
+offset_bottom = 180.0
+
+[node name="VBox" type="VBoxContainer" parent="CenterPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="CenterPanel/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "绝地海岛 · ERANGEL LITE (8KM 写实版)"
+
+[node name="QualityLabel" type="Label" parent="CenterPanel/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "正在检测设备性能..."
+
+[node name="StartFullBtn" type="Button" parent="CenterPanel/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "开始游戏 (出生岛 -> C-130跳伞 -> 海岛吃鸡)"
+
+[node name="StartQuickBtn" type="Button" parent="CenterPanel/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "快速空降 (直接伞降 P城开战)"
+
+[node name="SettingsBtn" type="Button" parent="CenterPanel/VBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "音频与画质设置"
+
+[node name="DevToolsBtn" type="Button" parent="CenterPanel/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "开发验收台 (S01-S17)"
+
+[node name="SettingsPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -130.0
+offset_right = 200.0
+offset_bottom = 130.0
+
+[node name="VBox" type="VBoxContainer" parent="SettingsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="SettingsPanel/VBox"]
+layout_mode = 2
+text = "音量设置 (自动保存)"
+
+[node name="L1" type="Label" parent="SettingsPanel/VBox"]
+layout_mode = 2
+text = "总音量"
+
+[node name="MasterSlider" type="HSlider" parent="SettingsPanel/VBox"]
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="L2" type="Label" parent="SettingsPanel/VBox"]
+layout_mode = 2
+text = "音效音量"
+
+[node name="SfxSlider" type="HSlider" parent="SettingsPanel/VBox"]
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="L3" type="Label" parent="SettingsPanel/VBox"]
+layout_mode = 2
+text = "音乐音量"
+
+[node name="BgmSlider" type="HSlider" parent="SettingsPanel/VBox"]
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="CloseBtn" type="Button" parent="SettingsPanel/VBox"]
+layout_mode = 2
+text = "关闭"
+
+[connection signal="pressed" from="CenterPanel/VBox/StartFullBtn" to="." method="_on_start_full_match_pressed"]
+[connection signal="pressed" from="CenterPanel/VBox/StartQuickBtn" to="." method="_on_start_quick_drop_pressed"]
+[connection signal="pressed" from="CenterPanel/VBox/SettingsBtn" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="CenterPanel/VBox/DevToolsBtn" to="." method="_on_dev_tools_pressed"]
+[connection signal="value_changed" from="SettingsPanel/VBox/MasterSlider" to="." method="_on_volume_changed"]
+[connection signal="value_changed" from="SettingsPanel/VBox/SfxSlider" to="." method="_on_volume_changed"]
+[connection signal="value_changed" from="SettingsPanel/VBox/BgmSlider" to="." method="_on_volume_changed"]
+[connection signal="pressed" from="SettingsPanel/VBox/CloseBtn" to="." method="_on_settings_pressed"]
